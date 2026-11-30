@@ -116,3 +116,26 @@
 .tool .clist .pr input[aria-invalid="true"]{border-color:#d93a3a}
 .tool .clist .cb{display:flex;gap:2px;margin-left:auto;flex:none}
 .tool .clist .cb .pill{min-width:36px;min-height:36px;padding:0}
+
+/* Choose menus (size presets, Combine file kind) */
+.tool .sizerow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tool .sizerow #sizeBtn{min-width:96px;font-family:var(--font-mono);font-weight:500;letter-spacing:.01em}
+.tool .menuwrap{position:relative;display:inline-block}
+.tool .menuwrap .chev{flex:none;transition:transform .2s var(--ease)}
+.tool .menuwrap [aria-expanded="true"] .chev{transform:rotate(180deg)}
+.tool .menu{position:absolute;left:0;top:calc(100% + 8px);z-index:20;width:max-content;min-width:240px;max-width:min(320px,calc(100vw - 3rem));max-height:min(60vh,420px);overflow-y:auto;overscroll-behavior:contain;padding:6px;border-radius:18px;background:var(--surface-solid);border:1px solid var(--border);box-shadow:var(--shadow-dock);animation:menuIn .16s var(--ease)}
+.tool .menu.up{top:auto;bottom:calc(100% + 8px)}
+@keyframes menuIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.tool .menu .mh{display:block;padding:10px 12px 4px;font:600 10.5px/1.2 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tool .menu .mi{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 12px 6px 8px;border:0;border-radius:14px;background:transparent;color:var(--text);font:500 14px/1.2 var(--f-body);text-align:left;cursor:pointer;transition:background .15s}
+.tool .menu .mi:hover,.tool .menu .mi:focus-visible{background:color-mix(in srgb,var(--text) 8%,transparent);outline:none}
+.tool .menu .mi[aria-checked="true"]{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.tool .menu .mi .ico{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--text) 9%,transparent);color:var(--text);font:600 12px/1 var(--f-mono)}
+.tool .menu .mi[aria-checked="true"] .ico{background:var(--accent);color:var(--on-accent,#fff)}
+.tool .menu .mi .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tool .menu .mi .sz{flex:none;font:500 12px/1 var(--f-mono);color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.tool .menu{animation:none}}
+
+/* --ease was used by the switches but never defined, which cancelled their transitions */
+.tool{--ease:cubic-bezier(.22,1,.36,1)}
+.tool .menuwrap>.pill{display:inline-flex;align-items:center;gap:8px}

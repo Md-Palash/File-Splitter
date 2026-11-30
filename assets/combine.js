@@ -7,7 +7,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const K=window.CombineCore;
 if(!K||!$('#view-combine'))return;
 
-const C={type:null,files:[],busy:false,out:null,seq:0,dragId:null,queue:Promise.resolve(),opts:{mode:'sheets',headers:'first',source:false}};
+const C={type:null,chosen:null,files:[],busy:false,out:null,seq:0,dragId:null,queue:Promise.resolve(),opts:{mode:'sheets',headers:'first',source:false}};
 
 /* ---------- libraries are loaded the first time they are needed ---------- */
 const libs={};
@@ -167,7 +167,8 @@ async function addNow(list){
       if(C.files.some(x=>x.name===file.name&&x.size===file.size&&x.lastModified===file.lastModified)){dupes++;continue;}
       const t=K.typeOf(file.name,file.type);
       if(!t){problems.push(file.name+' is not a kind of file Combine can join. Works with '+supported()+' files.');continue;}
-      if(C.type&&t!==C.type){problems.push(file.name+' is '+K.labelOf(t)+', but this job holds '+K.labelOf(C.type)+' files. Only one kind per job, so it was left out.');continue;}
+      const want=C.type||C.chosen;
+      if(want&&t!==want){problems.push(file.name+' is '+K.labelOf(t)+', but this job is for '+K.labelOf(want)+' files. Only one kind per job, so it was left out.');continue;}
       const Ty=TYPES[t];
       if(!Ty){problems.push('Combining '+K.labelOf(t)+' files is not available. Works with '+supported()+' files.');continue;}
       if(!file.size){problems.push(file.name+' is empty.');continue;}
@@ -201,7 +202,7 @@ function rowHtml(f,i,n){
 }
 function renderList(){
   const el=$('#cList');
-  if(!C.files.length){el.innerHTML='<div class="empty"><b>No files yet</b><br>Add two or more files of the same kind to join them.</div>';return;}
+  if(!C.files.length){el.innerHTML='<div class="empty"><b>No files yet</b><br>Use Choose to pick the kind, then Add files. Two or more files of the same kind are joined into one.</div>';return;}
   const n=C.files.length;
   el.innerHTML='<ul class="list clist" aria-label="Files in the order they will be joined">'+C.files.map((f,i)=>rowHtml(f,i,n)).join('')+'</ul>';
   markInvalid();
@@ -218,7 +219,7 @@ function renderActions(){
   const n=C.files.length;
   $('#cBuild').disabled=C.busy||n<2;
   $('#cSave').disabled=C.busy||!C.out;
-  $('#cClear').disabled=C.busy;$('#cPick').disabled=C.busy;
+  $('#cClear').disabled=C.busy;$('#cPick').disabled=C.busy;$('#cChoose').disabled=C.busy;
   let s='Add the files';
   if(n){
     const chk=T().check?T().check(C.files):{problems:[],summary:''};
@@ -363,9 +364,25 @@ $('#cOpts').addEventListener('click',e=>{
 });
 
 /* ---------- wiring ---------- */
-$('#cIn').accept=Object.keys(TYPES).map(k=>TYPES[k].accept).join(',');
+const allAccept=Object.keys(TYPES).map(k=>TYPES[k].accept).join(',');
+$('#cIn').accept=allAccept;
+/* "Choose": pick the kind of file first. The file picker then only offers that kind. */
+const KIND_NAME={pdf:'PDF',excel:'Excel',video:'Videos'};
+function choose(kind){
+  if(C.busy||!TYPES[kind])return;
+  let msg='';
+  if(C.files.length&&C.type!==kind){C.files=[];C.type=null;msg='The list was cleared because you switched to '+KIND_NAME[kind]+'. ';}
+  C.chosen=kind;C.out=null;addNote('');probNote('');
+  $('#cIn').accept=TYPES[kind].accept;
+  $('#cChooseLbl').textContent=KIND_NAME[kind];
+  document.querySelectorAll('#cMenu [data-ctype]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.ctype===kind)));
+  render();
+  stat(msg+'Ready for '+KIND_NAME[kind]+'. Choose Add files.');
+}
+$('#cMenu').addEventListener('click',e=>{const b=e.target.closest('[data-ctype]');if(b)choose(b.dataset.ctype);});
 $('#cPick').onclick=()=>$('#cIn').click();
 $('#cIn').onchange=e=>{add(e.target.files);e.target.value='';};
+$('#cChoose').disabled=false;
 $('#cClear').onclick=()=>{if(C.busy)return;C.files=[];C.type=null;C.out=null;addNote('');probNote('');stat('');render();};
 $('#cBuild').onclick=build;
 $('#cSave').onclick=save;

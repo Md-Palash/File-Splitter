@@ -172,6 +172,10 @@ function syncControls(){
   $('#outHint').textContent=raw?'Cuts each file into plain pieces named file.001, file.002 … Nothing is zipped, so any file type works. Join them with Rejoin here, or with copy /b (Windows) or cat (Mac, Linux).':'Packs your files into zip parts. Every part opens on its own.';
   $$('[data-mb]').forEach(b=>{const on=c.unit==='MB'?+c.value===+b.dataset.mb:(c.unit==='GB'&&+c.value*1000===+b.dataset.mb);b.setAttribute('aria-pressed',on);});
   const f=$$('[data-mb]').find(b=>b.getAttribute('aria-pressed')==='true');
+  $('#sizeBtn').textContent=(+(+c.value).toFixed(3))+' '+c.unit;
+  const pk=$$('[data-mb],[data-preset]').find(b=>b.dataset.name&&b.dataset.name===S.pick&&b.getAttribute('aria-pressed')==='true');
+  $('#chooseLbl').textContent=pk?pk.dataset.name:'Choose';
+  $$('.menu [data-mb],.menu [data-preset]').forEach(b=>b.setAttribute('aria-checked',b.getAttribute('aria-pressed')));
   $('#limitHint').textContent=f?f.dataset.hint+' Limits change, so check your service.':'Services change their limits, so check yours. Sizes are decimal (1 MB = 1,000,000 bytes) to stay safely under.';
   $('#countRow').hidden=c.mode!=='count';
   $('#optBody').hidden=!S.opt.on;
@@ -190,18 +194,19 @@ document.addEventListener('click',e=>{
     syncControls();if(!k.startsWith('opt'))replan();return;
   }
   const fb=e.target.closest('[data-mb]');
-  if(fb){const mb=+fb.dataset.mb;if(mb>=1000){S.cfg.value=mb/1000;S.cfg.unit='GB';}else{S.cfg.value=mb;S.cfg.unit='MB';}$('#limitVal').value=S.cfg.value;syncControls();replan();return;}
+  if(fb){S.pick=fb.dataset.name||'';const mb=+fb.dataset.mb;if(mb>=1000){S.cfg.value=mb/1000;S.cfg.unit='GB';}else{S.cfg.value=mb;S.cfg.unit='MB';}$('#limitVal').value=S.cfg.value;syncControls();replan();return;}
   const go=e.target.closest('[data-goto]');
   if(go){const c=document.getElementById('part-'+go.dataset.goto);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return;}
   if(e.target.closest('[data-order]')){saveOrderList();return;}
   const pr=e.target.closest('[data-preset]');
-  if(pr){S.cfg.value=+pr.dataset.preset;S.cfg.unit='MB';$('#limitVal').value=S.cfg.value;syncControls();replan();return;}
+  if(pr){S.pick='';S.cfg.value=+pr.dataset.preset;S.cfg.unit='MB';$('#limitVal').value=S.cfg.value;syncControls();replan();return;}
   const sw=e.target.closest('[data-sw]');
   if(sw){const k=sw.dataset.sw;if(k==='opt')S.opt.on=!S.opt.on;else S.cfg[k]=!S.cfg[k];syncControls();if(k!=='opt')replan();return;}
   const sv=e.target.closest('[data-save]');
   if(sv){const p=S.plan.parts[+sv.dataset.save-1];if(p&&p.blob)savePart(p,true);return;}
 });
-$('#limitVal').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>0){S.cfg.value=v;syncControls();replan();}});
+$('#sizeBtn').onclick=()=>{const i=$('#limitVal');i.focus();i.select();};
+$('#limitVal').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>0){S.pick='';S.cfg.value=v;syncControls();replan();}});
 $('#countVal').addEventListener('input',e=>{const v=parseInt(e.target.value,10);if(v>0){S.cfg.count=v;replan();}});
 $('#pattern').addEventListener('input',e=>{S.cfg.pattern=e.target.value;replan();});
 $('#optQ').addEventListener('input',e=>{S.opt.q=+e.target.value;$('#qVal').textContent=e.target.value;});

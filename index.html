@@ -659,6 +659,27 @@
             color: var(--text-muted);
         }
 
+        /* Theme change: the old scene dims, the new scene clears */
+        .theme-veil {
+            position: fixed;
+            inset: 0;
+            z-index: 35;
+            pointer-events: none;
+            opacity: 0;
+            background: radial-gradient(ellipse at 50% 42%, rgba(10, 9, 8, 0.42) 0%, rgba(10, 9, 8, 0.84) 100%);
+            -webkit-backdrop-filter: blur(0px);
+            backdrop-filter: blur(0px);
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.6, 1), backdrop-filter 0.6s ease, -webkit-backdrop-filter 0.6s ease;
+        }
+        .theme-veil.dim {
+            opacity: 1;
+            -webkit-backdrop-filter: blur(5px);
+            backdrop-filter: blur(5px);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .theme-veil { display: none; }
+        }
+
         /* Toast Message Box */
         .toast-banner {
             position: fixed;
@@ -690,6 +711,7 @@
 
     <!-- Subtle Washi Scroll Vignette & Sky Readability Veil -->
     <div class="scroll-vignette" aria-hidden="true"></div>
+    <div id="themeVeil" class="theme-veil" aria-hidden="true"></div>
 
     <!-- Vertical Japanese Scroll Inscription -->
     <div id="verticalKanji" class="vertical-inscription" aria-hidden="true">
@@ -708,6 +730,7 @@
             <nav class="nav-links" aria-label="Primary">
                 <button class="nav-inquire-pill" onclick="openDrawer('split')">Split</button>
                 <button class="nav-inquire-pill" onclick="openDrawer('join')">Rejoin</button>
+                <button class="nav-inquire-pill" onclick="openDrawer('combine')">Combine</button>
                 <button class="nav-inquire-pill" onclick="openDrawer('about')">How it works</button>
             </nav>
         </header>
@@ -795,7 +818,7 @@
 
     <!-- Slide-Over Scroll Drawer (Chronicle / Philosophy / Contact) -->
     <div id="drawerBackdrop" class="drawer-backdrop" onclick="handleBackdropClick(event)">
-        <aside class="drawer-panel" id="drawerPanel" aria-label="File Spliter workspace">
+        <aside class="drawer-panel" id="drawerPanel" role="dialog" aria-modal="true" aria-label="File Spliter workspace">
             <div>
                 <div class="drawer-header">
                     <span id="drawerEyebrow" class="drawer-eyebrow">WORKSPACE</span>
@@ -849,25 +872,33 @@
         <p class="hint" id="outHint"></p>
 
         <span class="lbl">Largest size per part</span>
-        <div class="pills" id="presets">
-          <button class="pill" data-preset="10">10 MB</button>
-          <button class="pill" data-preset="25">25 MB</button>
-          <button class="pill" data-preset="50">50 MB</button>
-          <button class="pill" data-preset="100">100 MB</button>
-          <button class="pill" data-preset="500">500 MB</button>
-        </div>
-        <span class="lbl">Fit for</span>
-        <div class="pills" id="fitfor">
-          <button class="pill" data-mb="18" data-hint="Gmail allows 25 MB per email, but attachments grow by about a third when encoded, so parts are kept at 18 MB.">Gmail · 18 MB</button>
-          <button class="pill" data-mb="14" data-hint="Outlook allows 20 MB per email, and encoding adds about a third, so parts are kept at 14 MB.">Outlook · 14 MB</button>
-          <button class="pill" data-mb="10" data-hint="Discord's free upload limit is 10 MB per file.">Discord · 10 MB</button>
-          <button class="pill" data-mb="95" data-hint="GitHub blocks single files over 100 MB.">GitHub · 95 MB</button>
-          <button class="pill" data-mb="1000" data-hint="Slack accepts files up to 1 GB.">Slack · 1 GB</button>
-          <button class="pill" data-mb="2000" data-hint="WhatsApp and Telegram accept documents up to 2 GB on free accounts.">WhatsApp · Telegram · 2 GB</button>
-          <button class="pill" data-mb="3900" data-hint="FAT32 USB drives cannot hold a file of 4 GB or more.">FAT32 USB · 3.9 GB</button>
+        <div class="sizerow">
+          <button class="pill" id="sizeBtn" type="button" aria-live="polite" title="Current size limit. Click to type your own below.">25 MB</button>
+          <div class="menuwrap">
+            <button class="pill primary" id="chooseBtn" type="button" data-menu="sizeMenu" aria-haspopup="menu" aria-expanded="false"><span id="chooseLbl">Choose</span><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="menu" id="sizeMenu" role="menu" aria-label="Choose a size for a service" hidden>
+              <span class="mh" role="presentation">Email and chat</span>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-mb="18" data-name="Gmail" data-hint="Gmail allows 25 MB per email, but attachments grow by about a third when encoded, so parts are kept at 18 MB."><span class="ico" aria-hidden="true">G</span><span class="nm">Gmail</span><span class="sz">18 MB</span></button>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-mb="14" data-name="Outlook" data-hint="Outlook allows 20 MB per email, and encoding adds about a third, so parts are kept at 14 MB."><span class="ico" aria-hidden="true">O</span><span class="nm">Outlook</span><span class="sz">14 MB</span></button>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-mb="10" data-name="Discord" data-hint="Discord's free upload limit is 10 MB per file."><span class="ico" aria-hidden="true">D</span><span class="nm">Discord</span><span class="sz">10 MB</span></button>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-mb="1000" data-name="Slack" data-hint="Slack accepts files up to 1 GB."><span class="ico" aria-hidden="true">S</span><span class="nm">Slack</span><span class="sz">1 GB</span></button>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-mb="2000" data-name="WhatsApp · Telegram" data-hint="WhatsApp and Telegram accept documents up to 2 GB on free accounts."><span class="ico" aria-hidden="true">W</span><span class="nm">WhatsApp · Telegram</span><span class="sz">2 GB</span></button>
+              <span class="mh" role="presentation">AI and code</span>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-mb="30" data-name="Claude" data-hint="Claude accepts up to 500 MB per file in a chat but only 30 MB per file in a Project, so parts are kept at 30 MB."><span class="ico" aria-hidden="true">C</span><span class="nm">Claude</span><span class="sz">30 MB</span></button>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-mb="95" data-name="GitHub" data-hint="GitHub blocks single files over 100 MB."><span class="ico" aria-hidden="true">G</span><span class="nm">GitHub</span><span class="sz">95 MB</span></button>
+              <span class="mh" role="presentation">Drives</span>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-mb="3900" data-name="FAT32 USB" data-hint="FAT32 USB drives cannot hold a file of 4 GB or more."><span class="ico" aria-hidden="true">U</span><span class="nm">FAT32 USB</span><span class="sz">3.9 GB</span></button>
+              <span class="mh" role="presentation">Any size</span>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-preset="10"><span class="ico" aria-hidden="true">#</span><span class="nm">Small</span><span class="sz">10 MB</span></button>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-preset="25"><span class="ico" aria-hidden="true">#</span><span class="nm">Medium</span><span class="sz">25 MB</span></button>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-preset="50"><span class="ico" aria-hidden="true">#</span><span class="nm">Large</span><span class="sz">50 MB</span></button>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-preset="100"><span class="ico" aria-hidden="true">#</span><span class="nm">Extra large</span><span class="sz">100 MB</span></button>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-preset="500"><span class="ico" aria-hidden="true">#</span><span class="nm">Huge</span><span class="sz">500 MB</span></button>
+            </div>
+          </div>
         </div>
         <div class="field">
-          <input type="number" id="limitVal" min="1" step="any" value="25" aria-label="Custom size">
+          <input type="number" id="limitVal" min="1" step="any" value="25" aria-label="Custom size" placeholder="Custom">
           <div class="pills" data-key="unit">
             <button class="pill" data-v="KB">KB</button>
             <button class="pill" data-v="MB">MB</button>
@@ -987,6 +1018,14 @@
         <span class="step">Step 1</span><h2>Add files</h2>
         <p class="hint first">Join several files of the same kind into one, in the order you choose. Add them here or drop them anywhere on the page. Nothing is uploaded. <span id="cSupport"></span></p>
         <div class="pills">
+          <div class="menuwrap">
+            <button class="pill" id="cChoose" type="button" data-menu="cMenu" aria-haspopup="menu" aria-expanded="false"><span id="cChooseLbl">Choose</span><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="menu" id="cMenu" role="menu" aria-label="Choose what to combine" hidden>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-ctype="video"><span class="ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><polygon points="10.5 9.5 15 12 10.5 14.5 10.5 9.5" fill="currentColor"/></svg></span><span class="nm">Videos</span><span class="sz">MP4 · MOV</span></button>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-ctype="excel"><span class="ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><line x1="3.5" y1="10" x2="20.5" y2="10"/><line x1="3.5" y1="15" x2="20.5" y2="15"/><line x1="10" y1="4" x2="10" y2="20"/></svg></span><span class="nm">Excel</span><span class="sz">XLSX · CSV</span></button>
+              <button class="mi" role="menuitemradio" aria-checked="false" data-ctype="pdf"><span class="ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg></span><span class="nm">PDF</span><span class="sz">Documents</span></button>
+            </div>
+          </div>
           <button class="pill primary" id="cPick">Add files</button>
           <button class="pill ghost" id="cClear">Clear</button>
         </div>
@@ -1018,6 +1057,7 @@
 
     <script src="assets/core.js"></script>
     <script src="assets/tool.js"></script>
+    <script src="assets/ui.js"></script>
     <script src="assets/combine-core.js"></script>
     <script src="assets/combine.js"></script>
     <script>
@@ -1329,7 +1369,8 @@
 
             framesLeft = 45;
             buildLandscape();
-            if (isPaused) renderFrame();
+            // Redraw straight away: resizing clears the canvas, and waiting for the next frame shows a flash
+            renderFrame();
         }
 
         /**
@@ -1830,6 +1871,7 @@
         let lastDraw = 0;
         function animate(now) {
             requestAnimationFrame(animate);
+            if (document.hidden) { lastDraw = 0; return; }
             now = now || performance.now();
             // While the tool drawer is open, draw ~20 fps so zip work gets the CPU
             if (drawerBackdrop.classList.contains('open') && now - lastDraw < 48) return;
@@ -1859,34 +1901,57 @@
         const interactionHint = document.getElementById('interactionHint');
         const versionTabs = document.querySelectorAll('.version-tab');
 
-        function switchMood(moodId) {
-            if (activeVersion === moodId) return;
-            activeVersion = moodId;
+        const themeVeil = document.getElementById('themeVeil');
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let pendingMood = 1;
+        let moodTimer = 0;
+        const DIM_MS = 650, CLEAR_MS = 1250;
+
+        function applyMood(moodId) {
             const mData = MOODS[moodId];
+            activeVersion = moodId;
+            document.body.setAttribute('data-version', String(moodId));
+            brandWordmark.textContent = mData.brand;
+            verticalKanji.textContent = mData.kanji;
+            heroEyebrow.textContent = mData.eyebrow;
+            heroTitle.innerHTML = mData.titleHTML;
+            heroSubtitle.textContent = mData.subtitle;
+            primaryCtaText.textContent = mData.cta;
+            interactionHint.textContent = mData.hint;
+            renderFrame();
+        }
+
+        // The old scene dims first, the theme changes while the screen is dark, then the new scene slowly clears.
+        function switchMood(moodId) {
+            if (pendingMood === moodId) return;
+            pendingMood = moodId;
 
             versionTabs.forEach((tab) => {
                 tab.classList.toggle('active', Number(tab.dataset.switch) === moodId);
             });
-
             framesLeft = 45;
-            heroStage.classList.add('is-transitioning');
-            canvas.style.opacity = '0.25';
+            clearTimeout(moodTimer);
 
-            setTimeout(() => {
-                document.body.setAttribute('data-version', String(moodId));
-                brandWordmark.textContent = mData.brand;
-                verticalKanji.textContent = mData.kanji;
-                heroEyebrow.textContent = mData.eyebrow;
-                heroTitle.innerHTML = mData.titleHTML;
-                heroSubtitle.textContent = mData.subtitle;
-                primaryCtaText.textContent = mData.cta;
-                interactionHint.textContent = mData.hint;
-
-                heroStage.classList.remove('is-transitioning');
-                canvas.style.opacity = '1';
-                triggerKatanaSlash(width * 0.56, height * 0.45);
+            if (reduceMotion) {
+                applyMood(moodId);
                 if (isPaused) renderFrame();
-            }, 220);
+                return;
+            }
+
+            heroStage.classList.add('is-transitioning');
+            themeVeil.style.transitionDuration = DIM_MS + 'ms';
+            themeVeil.classList.add('dim');
+
+            moodTimer = setTimeout(() => {
+                applyMood(moodId);
+                heroStage.classList.remove('is-transitioning');
+                triggerKatanaSlash(width * 0.56, height * 0.45);
+                // let the new theme paint under the dark veil, then clear it
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    themeVeil.style.transitionDuration = CLEAR_MS + 'ms';
+                    themeVeil.classList.remove('dim');
+                }));
+            }, DIM_MS + 80);
         }
 
         versionTabs.forEach((tab) => {
@@ -1976,17 +2041,19 @@
             join: { eyebrow: '02 / REJOIN', node: 'view-join', wide: true },
             combine: { eyebrow: '03 / COMBINE', node: 'view-combine', wide: true },
             about: {
-                eyebrow: '03 / HOW IT WORKS',
+                eyebrow: '04 / HOW IT WORKS',
                 html: `
-                    <h2 class="drawer-heading">Split, save, rejoin.</h2>
+                    <h2 class="drawer-heading">Split, rejoin, combine.</h2>
                     <div class="work-item"><div class="work-item-top"><span class="work-title">I. Add</span><span class="work-year">ZIP &bull; IMAGES &bull; FOLDER</span></div>
                         <p class="drawer-copy">Drop a zip, images or a whole folder. Zips are read without unpacking, so big files stay fast.</p></div>
                     <div class="work-item"><div class="work-item-top"><span class="work-title">II. Split</span><span class="work-year">10 &ndash; 100 MB</span></div>
                         <p class="drawer-copy">Pick the largest size per part. A live plan shows every part before anything is built.</p></div>
                     <div class="work-item"><div class="work-item-top"><span class="work-title">III. Rejoin</span><span class="work-year">CHECKSUMS</span></div>
                         <p class="drawer-copy">Drop all the parts back in. Missing parts are flagged first, then everything is merged into one zip.</p></div>
+                    <div class="work-item"><div class="work-item-top"><span class="work-title">IV. Combine</span><span class="work-year">PDF &bull; EXCEL &bull; VIDEO</span></div>
+                        <p class="drawer-copy">Pick PDFs, spreadsheets or MP4 and MOV videos, put them in order, and get one file. Videos are joined without re-encoding, so quality is untouched.</p></div>
                     <p class="drawer-copy" style="margin-top:1.25rem">Everything runs in your browser and nothing is uploaded. A file larger than the limit is cut into .part001, .part002 pieces and rebuilt by Rejoin. Sizes use 1 MB = 1,000,000 bytes.</p>
-                    <div class="pills" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-primary" onclick="openDrawer('split')">Start splitting</button></div>
+                    <div class="pills" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-primary" onclick="openDrawer('split')">Start splitting</button><button class="btn-primary" onclick="openDrawer('combine')">Start combining</button></div>
                 `
             }
         };
@@ -2007,8 +2074,11 @@
         }
         window.showToast = showToast;
 
+        const appShell = document.querySelector('.app-shell');
+        let lastFocus = null;
         function openDrawer(key) {
             const section = DRAWER_SECTIONS[key] || DRAWER_SECTIONS.split;
+            if (!drawerBackdrop.classList.contains('visible')) lastFocus = document.activeElement;
             window.FSView = key;
             drawerEyebrow.textContent = section.eyebrow;
             stowTool();
@@ -2019,13 +2089,19 @@
             drawerBody.scrollTop = 0; drawerPanel.scrollTop = 0;
 
             drawerBackdrop.classList.add('open');
+            appShell.inert = true;
             requestAnimationFrame(() => {
                 drawerBackdrop.classList.add('visible');
+                const c = drawerPanel.querySelector('.drawer-close');
+                if (c) c.focus({ preventScroll: true });
             });
         }
 
         function closeDrawer() {
+            if (!drawerBackdrop.classList.contains('visible')) return;
             drawerBackdrop.classList.remove('visible');
+            appShell.inert = false;
+            if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
             setTimeout(() => {
                 if (!drawerBackdrop.classList.contains('visible')) drawerBackdrop.classList.remove('open');
             }, 350);
@@ -2038,15 +2114,33 @@
         }
 
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeDrawer();
+            if (e.key === 'Escape') { closeDrawer(); return; }
+            // keep Tab inside the open drawer
+            if (e.key === 'Tab' && drawerBackdrop.classList.contains('visible')) {
+                const f = [...drawerPanel.querySelectorAll('button:not([disabled]), input:not([disabled]), summary, [href], [tabindex]:not([tabindex="-1"])')]
+                    .filter((el) => el.offsetParent !== null && !el.closest('[hidden]'));
+                if (!f.length) return;
+                const first = f[0], last = f[f.length - 1];
+                if (e.shiftKey && (document.activeElement === first || !drawerPanel.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
         });
 
         // Boot Canvas on Window Load
         let resizeTimer = 0;
-        window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resizeCanvas, 120); });
+        window.addEventListener('resize', () => {
+            if (window.innerWidth === width && window.innerHeight === height) return;
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(resizeCanvas, 60);
+        });
         // The script sits at the end of <body>, so the DOM is ready: start drawing without waiting for fonts/images.
         createWashiPaperTexture();
         resizeCanvas();
+        if (reduceMotion) {
+            isPaused = true;
+            pauseSvg.style.display = 'none';
+            playSvg.style.display = 'block';
+        }
         requestAnimationFrame(animate);
     </script>
 </body>
