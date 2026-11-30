@@ -57,3 +57,12 @@ document.addEventListener('keydown',e=>{
 /* a menu must not stay open when its drawer view is swapped or the page is resized */
 window.addEventListener('resize',()=>close(openMenu()));
 })();
+
+/* drag-and-drop areas: click or Enter/Space opens the same file picker as the Add button; hover highlight while a file is dragged over */
+(function(){
+  const go=el=>{const b=document.getElementById(el.dataset.dz);if(b&&!b.disabled)b.click();};
+  document.addEventListener('click',e=>{const d=e.target.closest('.dz');if(d)go(d);});
+  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('dz')){e.preventDefault();go(e.target);}});
+  document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('.dz');document.querySelectorAll('.dz.over').forEach(x=>{if(x!==d)x.classList.remove('over');});if(d)d.classList.add('over');});
+  document.addEventListener('drop',()=>document.querySelectorAll('.dz.over').forEach(x=>x.classList.remove('over')));
+})();

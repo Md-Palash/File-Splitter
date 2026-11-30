@@ -666,15 +666,12 @@
             z-index: 35;
             pointer-events: none;
             opacity: 0;
-            background: radial-gradient(ellipse at 50% 42%, rgba(10, 9, 8, 0.42) 0%, rgba(10, 9, 8, 0.84) 100%);
-            -webkit-backdrop-filter: blur(0px);
-            backdrop-filter: blur(0px);
-            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.6, 1), backdrop-filter 0.6s ease, -webkit-backdrop-filter 0.6s ease;
+            background: #060504;
+            will-change: opacity;
+            transition: opacity 1.1s cubic-bezier(0.45, 0, 0.55, 1);
         }
         .theme-veil.dim {
             opacity: 1;
-            -webkit-backdrop-filter: blur(5px);
-            backdrop-filter: blur(5px);
         }
         @media (prefers-reduced-motion: reduce) {
             .theme-veil { display: none; }
@@ -752,7 +749,7 @@
 
             <div class="hero-actions">
                 <button class="btn-primary" onclick="openDrawer('split')">
-                    <span id="primaryCtaText">Split a File</span>
+                    <span id="primaryCtaText">Start</span>
                 </button>
                 <button class="btn-ghost" onclick="triggerKatanaSlash(width * 0.65, height * 0.44)">
                     <span>Draw Katana Wind</span>
@@ -856,6 +853,7 @@
           <button class="pill ghost" id="qSample">Try a sample</button>
           <button class="pill ghost" id="clearAll">Clear</button>
         </div>
+        <div class="dz" tabindex="0" role="button" data-dz="pickFiles"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span><b>Drag and drop</b> files or folders here, or click to browse</span></div>
         <input type="file" id="fileIn" multiple hidden>
         <input type="file" id="dirIn" webkitdirectory hidden>
         <div class="banner" id="sampleBanner" hidden>Showing a generated sample of 120 PNG-sized files. Add your own files to replace it.</div>
@@ -995,6 +993,7 @@
           <button class="pill primary" id="jPick">Choose parts</button>
           <button class="pill ghost" id="jClear">Clear</button>
         </div>
+        <div class="dz" tabindex="0" role="button" data-dz="jPick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span><b>Drag and drop</b> all the parts here, or click to browse</span></div>
         <input type="file" id="jIn" multiple hidden>
         <div class="note bad" id="jNote" hidden></div>
       </div>
@@ -1029,6 +1028,7 @@
           <button class="pill primary" id="cPick">Add files</button>
           <button class="pill ghost" id="cClear">Clear</button>
         </div>
+        <div class="dz" tabindex="0" role="button" data-dz="cPick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span><b>Drag and drop</b> your files here, or click to browse</span></div>
         <input type="file" id="cIn" multiple hidden>
         <div class="note bad" id="cNote" role="alert" hidden></div>
       </div>
@@ -1087,7 +1087,7 @@
                 kanji: '静寂と武士道・朝霧',
                 titleHTML: 'Cut Big Files<br>Down to <em>Size</em>.',
                 subtitle: 'Split large zips, folders and image sets into parts of the exact size you choose, then rejoin them perfectly. It all happens in your browser, so nothing is ever uploaded.',
-                cta: 'Split a File',
+                cta: 'Start',
                 hint: 'Glide to stir wind • Click for katana slash',
                 palette: {
                     bg: '#EFE8D8',
@@ -1111,7 +1111,7 @@
                 kanji: '落葉と刀影・黄昏',
                 titleHTML: 'Every Part<br>Perfectly <em>Measured</em>.',
                 subtitle: 'Pick a size from 10 MB to 100 MB, preview every part before building, and save them one by one or all at once. Your files never leave this page.',
-                cta: 'Start Splitting',
+                cta: 'Start',
                 hint: 'Glide to swirl leaves • Click for ink slash',
                 palette: {
                     bg: '#E5D5BE',
@@ -1135,7 +1135,7 @@
                 kanji: '月下の孤剣・静寂',
                 titleHTML: 'Rejoin Them,<br>Byte for <em>Byte</em>.',
                 subtitle: 'Verify checksums, spot missing parts and merge everything back into one zip. Large files cut into pieces are rebuilt automatically.',
-                cta: 'Rejoin Parts',
+                cta: 'Start',
                 hint: 'Glide through mist • Click for silver blade arc',
                 palette: {
                     bg: '#11141A',
@@ -1535,9 +1535,9 @@
             const small = width < 640;
             const mid = width < 960;
             const sc = Math.max(0.72, Math.min(1.18, Math.min(width, height) / 760));
-            const charH = Math.min(height * (small ? 0.27 : 0.355), 385);
+            const charH = Math.min(height * (small ? 0.24 : 0.318), 345);
             const charW = charH * ART.samurai.w / ART.samurai.h;
-            const treeH = Math.min(height * (small ? 0.37 : mid ? 0.48 : 0.64), 680);
+            const treeH = Math.min(height * (small ? 0.33 : mid ? 0.43 : 0.575), 610);
             const treeW = treeH * ART.tree.w / ART.tree.h;
             const top = height * 0.78;
             const cx = width * (small ? 0.58 : mid ? 0.61 : 0.655);
@@ -1905,7 +1905,7 @@
         const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let pendingMood = 1;
         let moodTimer = 0;
-        const DIM_MS = 650, CLEAR_MS = 1250;
+        const DIM_MS = 1100, CLEAR_MS = 1500;
 
         function applyMood(moodId) {
             const mData = MOODS[moodId];
@@ -1951,7 +1951,7 @@
                     themeVeil.style.transitionDuration = CLEAR_MS + 'ms';
                     themeVeil.classList.remove('dim');
                 }));
-            }, DIM_MS + 80);
+            }, DIM_MS + 140);
         }
 
         versionTabs.forEach((tab) => {

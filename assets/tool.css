@@ -139,3 +139,8 @@
 /* --ease was used by the switches but never defined, which cancelled their transitions */
 .tool{--ease:cubic-bezier(.22,1,.36,1)}
 .tool .menuwrap>.pill{display:inline-flex;align-items:center;gap:8px}
+
+/* visible drag-and-drop area (also clickable, same as the Add buttons) */
+.tool .dz{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;padding:18px 16px;border:1.5px dashed color-mix(in srgb,var(--text) 28%,transparent);border-radius:20px;color:var(--muted);font-size:13.5px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.tool .dz b{color:var(--text)}
+.tool .dz:hover,.tool .dz:focus-visible,.tool .dz.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--text);outline:none}
